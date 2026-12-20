@@ -14,11 +14,17 @@ except ImportError:
 
 
 class SwishClient(object):
-    def __init__(self, environment, merchant_swish_number, cert, verify=False):
+    def __init__(self, environment, merchant_swish_number, cert, verify=False, timeout=None):
+        """
+        timeout is passed to every request. It is what requests takes: seconds, which count for
+        connecting and for each wait for data separately, or a (connect, read) pair of them.
+        None waits as long as the connection stays open.
+        """
         self.environment = Environment.parse_environment(environment)
         self.merchant_swish_number = merchant_swish_number
         self.cert = cert
         self.verify = verify
+        self.timeout = timeout
 
     def __put(self, endpoint, payload):
         if endpoint == 'commerce':
@@ -31,6 +37,7 @@ class SwishClient(object):
                            , headers = {'Content-Type' : 'application/json'}
                            , cert    = self.cert
                            , verify  = self.verify
+                           , timeout = self.timeout
                            )
 
     # def post(self, endpoint, payload):
@@ -39,9 +46,10 @@ class SwishClient(object):
 
     def __get(self, endpoint, parameter):
         url = self.environment.base_url + endpoint + '/' + str(parameter)
-        return requests.get( url    = url
-                           , cert   = self.cert
-                           , verify = self.verify
+        return requests.get( url     = url
+                           , cert    = self.cert
+                           , verify  = self.verify
+                           , timeout = self.timeout
                            )
 
     # def get(self, endpoint, parameter):
@@ -55,6 +63,7 @@ class SwishClient(object):
                              , headers = {'Content-Type' : 'application/json-patch+json'}
                              , cert    = self.cert
                              , verify  = self.verify
+                             , timeout = self.timeout
                              )
 
 
